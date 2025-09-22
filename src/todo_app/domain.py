@@ -21,6 +21,6 @@ class Status(str, Enum):
     doing = "doing"
     done = "done"
     
-mytodo = Todo("jonas-sin-todo", datetime(2025, 9, 24))
-
-print(mytodo)
+if __name__ == "__main__":
+    mytodo = Todo("jonas-sin-todo", datetime(2025, 9, 24))
+    print(mytodo)

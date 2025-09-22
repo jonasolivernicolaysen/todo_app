@@ -1,0 +1,15 @@
+pyproject.toml
+src/todo_app/__init__.py
+src/todo_app/adapters.py
+src/todo_app/cli.py
+src/todo_app/domain.py
+src/todo_app/ports.py
+src/todo_app/repo.py
+src/todo_app/services.py
+src/todo_app/todo_app.py
+src/todo_app/web.py
+src/todo_app.egg-info/PKG-INFO
+src/todo_app.egg-info/SOURCES.txt
+src/todo_app.egg-info/dependency_links.txt
+src/todo_app.egg-info/top_level.txt
+tests/test_repository.py
