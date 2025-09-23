@@ -4,7 +4,6 @@ from collections import OrderedDict
 from typing import Optional, Iterable
 
 
-
 class InMemoryRepository(ToDoRepository):
     def __init__(self) -> None:
         self._items: OrderedDict[str, Todo] = OrderedDict()

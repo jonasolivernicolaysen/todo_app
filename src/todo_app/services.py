@@ -1,8 +1,8 @@
 import pytest
 from datetime import datetime, timedelta
 
-from domain import Todo, Status
-from InMemoryRepository import InMemoryRepository
+from .domain import Todo, Status
+from .InMemoryRepository import InMemoryRepository
 
 
 @pytest.fixture
