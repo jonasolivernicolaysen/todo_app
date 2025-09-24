@@ -31,16 +31,16 @@ class InMemoryRepository(ToDoRepository):
             tag: Optional[str] = None,
             q: Optional[str] = None
         ) -> Iterable[Todo]: 
-        items: Iterable[Todo] = self._items.values()
+        todos: Iterable[Todo] = self._items.values()
 
         if status is not None:
-            items = (t for t in items if getattr(t, "status", None) == status)
+            todos = (t for t in todos if getattr(t, "status", None) == status)
 
         if tag is not None:
-            items = (t for t in items if tag in getattr(t, "tags", ()))
+            todos = (t for t in todos if tag in getattr(t, "tags", ()))
 
         if q is not None:
             needle = q.casefold()
-            items = (t for t in items if needle in getattr(t, "name", "").casefold())
+            todos = (t for t in todos if needle in getattr(t, "name", "").casefold())
 
-        return list(items)
+        return list(todos)

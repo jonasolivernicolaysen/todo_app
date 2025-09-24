@@ -15,7 +15,13 @@ class JsonRepository(ToDoRepository):
             with open(self.file_path, "w", encoding="utf-8") as file:
                 json.dump([], file)
     
-    def create(self, todo: Todo):
+    def create(self, todo: Todo) -> bool:
+        with open(self.file_path, "r", encoding="utf-8") as file:
+            todos = json.load(file)
+
+        if any(t["id"] == todo.id for t in todos):
+            raise ValueError(f"todo with id {todo.id} already exists")
+        
         data = {
             "id": todo.id,
             "name": todo.name,
@@ -24,14 +30,11 @@ class JsonRepository(ToDoRepository):
             "status": todo.status,
             "tags": todo.tags
         }
-
-        todos = json.load(open(self.file_path))
         todos.append(data)
         
-        try:
-            json.dump(todos, open(self.file_path, "w", encoding="utf-8"), indent=4)
-        except FileNotFoundError:
-            print("file not found")
+        with open(self.file_path, "w", encoding="utf-8") as file:
+            json.dump(todos, file, indent=4)
+        return True
 
 
     def get(self, todo_id: str):
@@ -46,7 +49,10 @@ class JsonRepository(ToDoRepository):
             return todo_obj
 
 
-    def update(self, todo: Todo, todo_id):
+    def update(self, todo: Todo, todo_id) -> bool:
+        with open(self.file_path, "r", encoding="utf-8") as file:
+            todos = json.load(file)
+        
         data = {
             "id": todo_id,
             "name": todo.name,
@@ -56,41 +62,26 @@ class JsonRepository(ToDoRepository):
             "tags": todo.tags
         }
 
-        with open(self.file_path, "r", encoding="utf-8") as file:
-            todos = json.load(file)
-
-        found = False
         for i, todo_item in enumerate(todos):
             if todo_item["id"] == todo_id:
                 todos[i] = data
-                found = True
-        if not found:
-            print(f"todo with id {todo_id} not found")
-
-        try:
-            json.dump(todos, open(self.file_path, "w", encoding="utf-8"), indent=4)
-        except FileNotFoundError:
-            print("file not found")
+                with open(self.file_path, "w", encoding="utf-8") as file:
+                    json.dump(todos, file, indent=4)
+                    return True
+        return False
         
 
-
-    def delete(self, todo_id: str):
+    def delete(self, todo_id: str) -> bool:
         with open(self.file_path, "r", encoding="utf-8") as file:
             todos = json.load(file)
             
-        found = False
         for i, todo_item in enumerate(todos):
             if todo_item["id"] == todo_id:
                 todos.pop(i)
-                found = True
-        if not found:
-            print(f"todo with id {todo_id} not found")
-            return 
-        try:
-            json.dump(todos, open(self.file_path, "w", encoding="utf-8"), indent=4)
-        except FileNotFoundError:
-            print("file not found")
-        
+                with open(self.file_path, "r", encoding="utf-8") as file:
+                    json.dump(todos, file, indent=4)
+                    return True
+        return False
 
     def list(
         self,
@@ -101,21 +92,21 @@ class JsonRepository(ToDoRepository):
         ):
         with open(self.file_path, "r", encoding="utf-8") as file:
             todos = json.load(file)
-            
-            items = todos
 
             if status is not None:
-                items = [t for t in items if t.get("status") == status]
+                todos = [t for t in todos if t.get("status") == status]
 
             if tag is not None:
-                items = [t for t in items if tag in t.get("tags", [])]
+                todos = [t for t in todos if tag in t.get("tags", [])]
 
             if q is not None:
                 needle = q.casefold()
-                items = [t for t in items if needle in t.get("name", "").casefold()]
+                todos = [t for t in todos if needle in t.get("name", "").casefold()]
 
-            return [Todo.from_dict(todo) for todo in items]
+            return [Todo.from_dict(todo) for todo in todos]
 
+
+# checks for making sure the code works
 if __name__ == "__main__":
     from datetime import datetime
     repo = JsonRepository()
