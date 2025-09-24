@@ -43,7 +43,7 @@ class JsonRepository(ToDoRepository):
             raise Exception(f"todo with id {todo_id} not found")
         else:
             todo_obj = Todo.from_dict(raw_todo)
-            print(todo_obj)
+            return todo_obj
 
 
     def update(self, todo: Todo, todo_id):
@@ -92,8 +92,29 @@ class JsonRepository(ToDoRepository):
             print("file not found")
         
 
-    def list(self):
-        pass
+    def list(
+        self,
+            *,
+            status: Optional[str] = None,
+            tag: Optional[str] = None,
+            q: Optional[str] = None
+        ):
+        with open(self.file_path, "r", encoding="utf-8") as file:
+            todos = json.load(file)
+            
+            items = todos
+
+            if status is not None:
+                items = [t for t in items if t.get("status") == status]
+
+            if tag is not None:
+                items = [t for t in items if tag in t.get("tags", [])]
+
+            if q is not None:
+                needle = q.casefold()
+                items = [t for t in items if needle in t.get("name", "").casefold()]
+
+            return [Todo.from_dict(todo) for todo in items]
 
 if __name__ == "__main__":
     from datetime import datetime
@@ -104,6 +125,15 @@ if __name__ == "__main__":
     #repo.create(todo2)
 
     repo.get("f27f2761-28ab-48c3-9170-19633a09c7d1")
-    repo.update(Todo("jondfdfdfk4222", datetime(2025, 1, 24)), "f91a5a80-dc68-4087-8dd0-8890d6fb5a64")
+    repo.update(Todo("listcheck", datetime(2025, 1, 24)), "f91a5a80-dc68-4087-8dd0-8890d6fb5a64")
+
+    print(repo.list(status="doing"))
+
+    repo2 = JsonRepository()
+    todo = repo.get("f91a5a80-dc68-4087-8dd0-8890d6fb5a64")
+    todo.status = Status.doing
+    repo2.update(todo, todo.id)
+
+
 
     repo.delete("ff0733b1-033e-4a2f-a25c-cddf8be9cb03")
